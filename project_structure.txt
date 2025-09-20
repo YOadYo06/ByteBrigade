@@ -1,0 +1,3202 @@
+===== APP FOLDER =====
+
+--- app/lib/user.ts ---
+import prisma from "../lib/db";
+import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
+
+export async function getDbUser() {
+  const { getUser, isAuthenticated } = getKindeServerSession();
+
+  if (!(await isAuthenticated())) return null;
+
+  const user = await getUser();
+  if (!user) return null;
+
+  const dbUser = await prisma.user.findUnique({
+    where: { id: user.id },
+  });
+
+  return dbUser;
+}
+--- app/lib/users.ts ---
+import prisma from "./db";
+
+export async function getAllUsers() {
+
+  const AllUsers = await prisma.user.findMany();
+
+  return AllUsers;
+}
+--- app/lib/db.ts ---
+import { PrismaClient } from "@prisma/client";
+
+const prismaClientSingleton = () => {
+  return new PrismaClient();
+};
+
+declare global {
+  var prisma: undefined | ReturnType<typeof prismaClientSingleton>;
+}
+
+const prisma = globalThis.prisma ?? prismaClientSingleton();
+
+export default prisma;
+
+if (process.env.NODE_ENV !== "production") globalThis.prisma = prisma;
+
+--- app/globals.css ---
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.theme-zinc {
+  --background: 0 0% 100%;
+  --foreground: 240 10% 3.9%;
+  --card: 0 0% 100%;
+  --card-foreground: 240 10% 3.9%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 240 10% 3.9%;
+  --primary: 240 5.9% 10%;
+  --primary-foreground: 0 0% 98%;
+  --secondary: 240 4.8% 95.9%;
+  --secondary-foreground: 240 5.9% 10%;
+  --muted: 240 4.8% 95.9%;
+  --muted-foreground: 240 3.8% 46.1%;
+  --accent: 240 4.8% 95.9%;
+  --accent-foreground: 240 5.9% 10%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 240 5.9% 90%;
+  --input: 240 5.9% 90%;
+  --ring: 240 5.9% 10%;
+  --radius: 0.5rem;
+}
+
+.dark .theme-zinc {
+  --background: 240 10% 3.9%;
+  --foreground: 0 0% 98%;
+  --card: 240 10% 3.9%;
+  --card-foreground: 0 0% 98%;
+  --popover: 240 10% 3.9%;
+  --popover-foreground: 0 0% 98%;
+  --primary: 0 0% 98%;
+  --primary-foreground: 240 5.9% 10%;
+  --secondary: 240 3.7% 15.9%;
+  --secondary-foreground: 0 0% 98%;
+  --muted: 240 3.7% 15.9%;
+  --muted-foreground: 240 5% 64.9%;
+  --accent: 240 3.7% 15.9%;
+  --accent-foreground: 0 0% 98%;
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 240 3.7% 15.9%;
+  --input: 240 3.7% 15.9%;
+  --ring: 240 4.9% 83.9%;
+}
+
+.theme-slate {
+  --background: 0 0% 100%;
+  --foreground: 222.2 84% 4.9%;
+  --card: 0 0% 100%;
+  --card-foreground: 222.2 84% 4.9%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222.2 84% 4.9%;
+  --primary: 222.2 47.4% 11.2%;
+  --primary-foreground: 210 40% 98%;
+  --secondary: 210 40% 96.1%;
+  --secondary-foreground: 222.2 47.4% 11.2%;
+  --muted: 210 40% 96.1%;
+  --muted-foreground: 215.4 16.3% 46.9%;
+  --accent: 210 40% 96.1%;
+  --accent-foreground: 222.2 47.4% 11.2%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 214.3 31.8% 91.4%;
+  --input: 214.3 31.8% 91.4%;
+  --ring: 222.2 84% 4.9%;
+  --radius: 0.5rem;
+}
+
+.dark .theme-slate {
+  --background: 222.2 84% 4.9%;
+  --foreground: 210 40% 98%;
+  --card: 222.2 84% 4.9%;
+  --card-foreground: 210 40% 98%;
+  --popover: 222.2 84% 4.9%;
+  --popover-foreground: 210 40% 98%;
+  --primary: 210 40% 98%;
+  --primary-foreground: 222.2 47.4% 11.2%;
+  --secondary: 217.2 32.6% 17.5%;
+  --secondary-foreground: 210 40% 98%;
+  --muted: 217.2 32.6% 17.5%;
+  --muted-foreground: 215 20.2% 65.1%;
+  --accent: 217.2 32.6% 17.5%;
+  --accent-foreground: 210 40% 98%;
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 217.2 32.6% 17.5%;
+  --input: 217.2 32.6% 17.5%;
+  --ring: 212.7 26.8% 83.9;
+}
+
+.theme-stone {
+  --background: 0 0% 100%;
+  --foreground: 20 14.3% 4.1%;
+  --card: 0 0% 100%;
+  --card-foreground: 20 14.3% 4.1%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 20 14.3% 4.1%;
+  --primary: 24 9.8% 10%;
+  --primary-foreground: 60 9.1% 97.8%;
+  --secondary: 60 4.8% 95.9%;
+  --secondary-foreground: 24 9.8% 10%;
+  --muted: 60 4.8% 95.9%;
+  --muted-foreground: 25 5.3% 44.7%;
+  --accent: 60 4.8% 95.9%;
+  --accent-foreground: 24 9.8% 10%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 60 9.1% 97.8%;
+  --border: 20 5.9% 90%;
+  --input: 20 5.9% 90%;
+  --ring: 20 14.3% 4.1%;
+  --radius: 0.5rem;
+}
+
+.dark .theme-stone {
+  --background: 20 14.3% 4.1%;
+  --foreground: 60 9.1% 97.8%;
+  --card: 20 14.3% 4.1%;
+  --card-foreground: 60 9.1% 97.8%;
+  --popover: 20 14.3% 4.1%;
+  --popover-foreground: 60 9.1% 97.8%;
+  --primary: 60 9.1% 97.8%;
+  --primary-foreground: 24 9.8% 10%;
+  --secondary: 12 6.5% 15.1%;
+  --secondary-foreground: 60 9.1% 97.8%;
+  --muted: 12 6.5% 15.1%;
+  --muted-foreground: 24 5.4% 63.9%;
+  --accent: 12 6.5% 15.1%;
+  --accent-foreground: 60 9.1% 97.8%;
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 60 9.1% 97.8%;
+  --border: 12 6.5% 15.1%;
+  --input: 12 6.5% 15.1%;
+  --ring: 24 5.7% 82.9%;
+}
+
+.theme-gray {
+  --background: 0 0% 100%;
+  --foreground: 224 71.4% 4.1%;
+  --card: 0 0% 100%;
+  --card-foreground: 224 71.4% 4.1%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 224 71.4% 4.1%;
+  --primary: 220.9 39.3% 11%;
+  --primary-foreground: 210 20% 98%;
+  --secondary: 220 14.3% 95.9%;
+  --secondary-foreground: 220.9 39.3% 11%;
+  --muted: 220 14.3% 95.9%;
+  --muted-foreground: 220 8.9% 46.1%;
+  --accent: 220 14.3% 95.9%;
+  --accent-foreground: 220.9 39.3% 11%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 210 20% 98%;
+  --border: 220 13% 91%;
+  --input: 220 13% 91%;
+  --ring: 224 71.4% 4.1%;
+  --radius: 0.5rem;
+}
+
+.dark .theme-gray {
+  --background: 224 71.4% 4.1%;
+  --foreground: 210 20% 98%;
+  --card: 224 71.4% 4.1%;
+  --card-foreground: 210 20% 98%;
+  --popover: 224 71.4% 4.1%;
+  --popover-foreground: 210 20% 98%;
+  --primary: 210 20% 98%;
+  --primary-foreground: 220.9 39.3% 11%;
+  --secondary: 215 27.9% 16.9%;
+  --secondary-foreground: 210 20% 98%;
+  --muted: 215 27.9% 16.9%;
+  --muted-foreground: 217.9 10.6% 64.9%;
+  --accent: 215 27.9% 16.9%;
+  --accent-foreground: 210 20% 98%;
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 210 20% 98%;
+  --border: 215 27.9% 16.9%;
+  --input: 215 27.9% 16.9%;
+  --ring: 216 12.2% 83.9%;
+}
+
+.theme-neutral {
+  --background: 0 0% 100%;
+  --foreground: 0 0% 3.9%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 3.9%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 3.9%;
+  --primary: 0 0% 9%;
+  --primary-foreground: 0 0% 98%;
+  --secondary: 0 0% 96.1%;
+  --secondary-foreground: 0 0% 9%;
+  --muted: 0 0% 96.1%;
+  --muted-foreground: 0 0% 45.1%;
+  --accent: 0 0% 96.1%;
+  --accent-foreground: 0 0% 9%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 0 0% 89.8%;
+  --input: 0 0% 89.8%;
+  --ring: 0 0% 3.9%;
+  --radius: 0.5rem;
+}
+
+.dark .theme-neutral {
+  --background: 0 0% 3.9%;
+  --foreground: 0 0% 98%;
+  --card: 0 0% 3.9%;
+  --card-foreground: 0 0% 98%;
+  --popover: 0 0% 3.9%;
+  --popover-foreground: 0 0% 98%;
+  --primary: 0 0% 98%;
+  --primary-foreground: 0 0% 9%;
+  --secondary: 0 0% 14.9%;
+  --secondary-foreground: 0 0% 98%;
+  --muted: 0 0% 14.9%;
+  --muted-foreground: 0 0% 63.9%;
+  --accent: 0 0% 14.9%;
+  --accent-foreground: 0 0% 98%;
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 0 0% 14.9%;
+  --input: 0 0% 14.9%;
+  --ring: 0 0% 83.1%;
+}
+
+.theme-red {
+  --background: 0 0% 100%;
+  --foreground: 0 0% 3.9%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 3.9%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 3.9%;
+  --primary: 0 72.2% 50.6%;
+  --primary-foreground: 0 85.7% 97.3%;
+  --secondary: 0 0% 96.1%;
+  --secondary-foreground: 0 0% 9%;
+  --muted: 0 0% 96.1%;
+  --muted-foreground: 0 0% 45.1%;
+  --accent: 0 0% 96.1%;
+  --accent-foreground: 0 0% 9%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 0 0% 89.8%;
+  --input: 0 0% 89.8%;
+  --ring: 0 72.2% 50.6%;
+  --radius: 0.5rem;
+}
+
+.dark .theme-red {
+  --background: 0 0% 3.9%;
+  --foreground: 0 0% 98%;
+  --card: 0 0% 3.9%;
+  --card-foreground: 0 0% 98%;
+  --popover: 0 0% 3.9%;
+  --popover-foreground: 0 0% 98%;
+  --primary: 0 72.2% 50.6%;
+  --primary-foreground: 0 85.7% 97.3%;
+  --secondary: 0 0% 14.9%;
+  --secondary-foreground: 0 0% 98%;
+  --muted: 0 0% 14.9%;
+  --muted-foreground: 0 0% 63.9%;
+  --accent: 0 0% 14.9%;
+  --accent-foreground: 0 0% 98%;
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 0 0% 14.9%;
+  --input: 0 0% 14.9%;
+  --ring: 0 72.2% 50.6%;
+}
+
+.theme-rose {
+  --background: 0 0% 100%;
+  --foreground: 240 10% 3.9%;
+  --card: 0 0% 100%;
+  --card-foreground: 240 10% 3.9%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 240 10% 3.9%;
+  --primary: 346.8 77.2% 49.8%;
+  --primary-foreground: 355.7 100% 97.3%;
+  --secondary: 240 4.8% 95.9%;
+  --secondary-foreground: 240 5.9% 10%;
+  --muted: 240 4.8% 95.9%;
+  --muted-foreground: 240 3.8% 46.1%;
+  --accent: 240 4.8% 95.9%;
+  --accent-foreground: 240 5.9% 10%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 240 5.9% 90%;
+  --input: 240 5.9% 90%;
+  --ring: 346.8 77.2% 49.8%;
+  --radius: 0.5rem;
+}
+
+.dark .theme-rose {
+  --background: 20 14.3% 4.1%;
+  --foreground: 0 0% 95%;
+  --card: 24 9.8% 10%;
+  --card-foreground: 0 0% 95%;
+  --popover: 0 0% 9%;
+  --popover-foreground: 0 0% 95%;
+  --primary: 346.8 77.2% 49.8%;
+  --primary-foreground: 355.7 100% 97.3%;
+  --secondary: 240 3.7% 15.9%;
+  --secondary-foreground: 0 0% 98%;
+  --muted: 0 0% 15%;
+  --muted-foreground: 240 5% 64.9%;
+  --accent: 12 6.5% 15.1%;
+  --accent-foreground: 0 0% 98%;
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 0 85.7% 97.3%;
+  --border: 240 3.7% 15.9%;
+  --input: 240 3.7% 15.9%;
+  --ring: 346.8 77.2% 49.8%;
+}
+
+.theme-orange {
+  --background: 0 0% 100%;
+  --foreground: 20 14.3% 4.1%;
+  --card: 0 0% 100%;
+  --card-foreground: 20 14.3% 4.1%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 20 14.3% 4.1%;
+  --primary: 24.6 95% 53.1%;
+  --primary-foreground: 60 9.1% 97.8%;
+  --secondary: 60 4.8% 95.9%;
+  --secondary-foreground: 24 9.8% 10%;
+  --muted: 60 4.8% 95.9%;
+  --muted-foreground: 25 5.3% 44.7%;
+  --accent: 60 4.8% 95.9%;
+  --accent-foreground: 24 9.8% 10%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 60 9.1% 97.8%;
+  --border: 20 5.9% 90%;
+  --input: 20 5.9% 90%;
+  --ring: 24.6 95% 53.1%;
+  --radius: 0.5rem;
+}
+
+.dark .theme-orange {
+  --background: 20 14.3% 4.1%;
+  --foreground: 60 9.1% 97.8%;
+  --card: 20 14.3% 4.1%;
+  --card-foreground: 60 9.1% 97.8%;
+  --popover: 20 14.3% 4.1%;
+  --popover-foreground: 60 9.1% 97.8%;
+  --primary: 20.5 90.2% 48.2%;
+  --primary-foreground: 60 9.1% 97.8%;
+  --secondary: 12 6.5% 15.1%;
+  --secondary-foreground: 60 9.1% 97.8%;
+  --muted: 12 6.5% 15.1%;
+  --muted-foreground: 24 5.4% 63.9%;
+  --accent: 12 6.5% 15.1%;
+  --accent-foreground: 60 9.1% 97.8%;
+  --destructive: 0 72.2% 50.6%;
+  --destructive-foreground: 60 9.1% 97.8%;
+  --border: 12 6.5% 15.1%;
+  --input: 12 6.5% 15.1%;
+  --ring: 20.5 90.2% 48.2%;
+}
+
+.theme-green {
+  --background: 0 0% 100%;
+  --foreground: 240 10% 3.9%;
+  --card: 0 0% 100%;
+  --card-foreground: 240 10% 3.9%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 240 10% 3.9%;
+  --primary: 142.1 76.2% 36.3%;
+  --primary-foreground: 355.7 100% 97.3%;
+  --secondary: 240 4.8% 95.9%;
+  --secondary-foreground: 240 5.9% 10%;
+  --muted: 240 4.8% 95.9%;
+  --muted-foreground: 240 3.8% 46.1%;
+  --accent: 240 4.8% 95.9%;
+  --accent-foreground: 240 5.9% 10%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 240 5.9% 90%;
+  --input: 240 5.9% 90%;
+  --ring: 142.1 76.2% 36.3%;
+  --radius: 0.5rem;
+}
+
+.dark .theme-green {
+  --background: 20 14.3% 4.1%;
+  --foreground: 0 0% 95%;
+  --card: 24 9.8% 10%;
+  --card-foreground: 0 0% 95%;
+  --popover: 0 0% 9%;
+  --popover-foreground: 0 0% 95%;
+  --primary: 142.1 70.6% 45.3%;
+  --primary-foreground: 144.9 80.4% 10%;
+  --secondary: 240 3.7% 15.9%;
+  --secondary-foreground: 0 0% 98%;
+  --muted: 0 0% 15%;
+  --muted-foreground: 240 5% 64.9%;
+  --accent: 12 6.5% 15.1%;
+  --accent-foreground: 0 0% 98%;
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 0 85.7% 97.3%;
+  --border: 240 3.7% 15.9%;
+  --input: 240 3.7% 15.9%;
+  --ring: 142.4 71.8% 29.2%;
+}
+
+.theme-blue {
+  --background: 0 0% 100%;
+  --foreground: 222.2 84% 4.9%;
+  --card: 0 0% 100%;
+  --card-foreground: 222.2 84% 4.9%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222.2 84% 4.9%;
+  --primary: 221.2 83.2% 53.3%;
+  --primary-foreground: 210 40% 98%;
+  --secondary: 210 40% 96.1%;
+  --secondary-foreground: 222.2 47.4% 11.2%;
+  --muted: 210 40% 96.1%;
+  --muted-foreground: 215.4 16.3% 46.9%;
+  --accent: 210 40% 96.1%;
+  --accent-foreground: 222.2 47.4% 11.2%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 214.3 31.8% 91.4%;
+  --input: 214.3 31.8% 91.4%;
+  --ring: 221.2 83.2% 53.3%;
+  --radius: 0.5rem;
+}
+
+.dark .theme-blue {
+  --background: 222.2 84% 4.9%;
+  --foreground: 210 40% 98%;
+  --card: 222.2 84% 4.9%;
+  --card-foreground: 210 40% 98%;
+  --popover: 222.2 84% 4.9%;
+  --popover-foreground: 210 40% 98%;
+  --primary: 217.2 91.2% 59.8%;
+  --primary-foreground: 222.2 47.4% 11.2%;
+  --secondary: 217.2 32.6% 17.5%;
+  --secondary-foreground: 210 40% 98%;
+  --muted: 217.2 32.6% 17.5%;
+  --muted-foreground: 215 20.2% 65.1%;
+  --accent: 217.2 32.6% 17.5%;
+  --accent-foreground: 210 40% 98%;
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 217.2 32.6% 17.5%;
+  --input: 217.2 32.6% 17.5%;
+  --ring: 224.3 76.3% 48%;
+}
+
+.theme-yellow {
+  --background: 0 0% 100%;
+  --foreground: 20 14.3% 4.1%;
+  --card: 0 0% 100%;
+  --card-foreground: 20 14.3% 4.1%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 20 14.3% 4.1%;
+  --primary: 47.9 95.8% 53.1%;
+  --primary-foreground: 26 83.3% 14.1%;
+  --secondary: 60 4.8% 95.9%;
+  --secondary-foreground: 24 9.8% 10%;
+  --muted: 60 4.8% 95.9%;
+  --muted-foreground: 25 5.3% 44.7%;
+  --accent: 60 4.8% 95.9%;
+  --accent-foreground: 24 9.8% 10%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 60 9.1% 97.8%;
+  --border: 20 5.9% 90%;
+  --input: 20 5.9% 90%;
+  --ring: 20 14.3% 4.1%;
+  --radius: 0.5rem;
+}
+
+.dark .theme-yellow {
+  --background: 20 14.3% 4.1%;
+  --foreground: 60 9.1% 97.8%;
+  --card: 20 14.3% 4.1%;
+  --card-foreground: 60 9.1% 97.8%;
+  --popover: 20 14.3% 4.1%;
+  --popover-foreground: 60 9.1% 97.8%;
+  --primary: 47.9 95.8% 53.1%;
+  --primary-foreground: 26 83.3% 14.1%;
+  --secondary: 12 6.5% 15.1%;
+  --secondary-foreground: 60 9.1% 97.8%;
+  --muted: 12 6.5% 15.1%;
+  --muted-foreground: 24 5.4% 63.9%;
+  --accent: 12 6.5% 15.1%;
+  --accent-foreground: 60 9.1% 97.8%;
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 60 9.1% 97.8%;
+  --border: 12 6.5% 15.1%;
+  --input: 12 6.5% 15.1%;
+  --ring: 35.5 91.7% 32.9%;
+}
+
+.theme-violet {
+  --background: 0 0% 100%;
+  --foreground: 224 71.4% 4.1%;
+  --card: 0 0% 100%;
+  --card-foreground: 224 71.4% 4.1%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 224 71.4% 4.1%;
+  --primary: 262.1 83.3% 57.8%;
+  --primary-foreground: 210 20% 98%;
+  --secondary: 220 14.3% 95.9%;
+  --secondary-foreground: 220.9 39.3% 11%;
+  --muted: 220 14.3% 95.9%;
+  --muted-foreground: 220 8.9% 46.1%;
+  --accent: 220 14.3% 95.9%;
+  --accent-foreground: 220.9 39.3% 11%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 210 20% 98%;
+  --border: 220 13% 91%;
+  --input: 220 13% 91%;
+  --ring: 262.1 83.3% 57.8%;
+  --radius: 0.5rem;
+}
+
+.dark .theme-violet {
+  --background: 224 71.4% 4.1%;
+  --foreground: 210 20% 98%;
+  --card: 224 71.4% 4.1%;
+  --card-foreground: 210 20% 98%;
+  --popover: 224 71.4% 4.1%;
+  --popover-foreground: 210 20% 98%;
+  --primary: 263.4 70% 50.4%;
+  --primary-foreground: 210 20% 98%;
+  --secondary: 215 27.9% 16.9%;
+  --secondary-foreground: 210 20% 98%;
+  --muted: 215 27.9% 16.9%;
+  --muted-foreground: 217.9 10.6% 64.9%;
+  --accent: 215 27.9% 16.9%;
+  --accent-foreground: 210 20% 98%;
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 210 20% 98%;
+  --border: 215 27.9% 16.9%;
+  --input: 215 27.9% 16.9%;
+  --ring: 263.4 70% 50.4%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+--- app/settings/page.tsx ---
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import prisma from "@/app/lib/db";
+import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
+
+import { SubmitButton } from "@/app/components/Submitbuttons";
+import { revalidatePath, unstable_noStore as noStore } from "next/cache";
+
+async function getData(userId: string) {
+  noStore();
+  const data = await prisma.user.findUnique({
+    where: {
+      id: userId,
+    },
+    select: {
+      name: true,
+      email: true,
+      colorScheme: true,
+    },
+  });
+
+  return data;
+}
+
+export default async function SettingPage() {
+  const { getUser } = getKindeServerSession();
+  const user = await getUser();
+  const data = await getData(user?.id as string);
+
+  async function postData(formData: FormData) {
+    "use server";
+
+    const name = formData.get("name") as string;
+    const colorScheme = formData.get("color") as string;
+
+    await prisma.user.update({
+      where: {
+        id: user?.id,
+      },
+      data: {
+        name: name ?? undefined,
+        colorScheme: colorScheme ?? undefined,
+      },
+    });
+
+    revalidatePath("/", "layout");
+  }
+
+  return (
+    <div className="grid items-start gap-8 m-16">
+      <div className="flex items-center justify-between px-2">
+        <div className="grid gap-1">
+          <h1 className="text-3xl md:text-4xl">Settings</h1>
+          <p className="text-lg text-muted-foreground">Your Profile settings</p>
+        </div>
+      </div>
+
+      <Card>
+        <form action={postData}>
+          <CardHeader>
+            <CardTitle>General Data</CardTitle>
+            <CardDescription>
+              Please provide general information about yourself. Please dont
+              forget to save
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2">
+              <div className="space-y-1">
+                <Label>Your Name</Label>
+                <Input
+                  name="name"
+                  type="text"
+                  id="name"
+                  placeholder="Your Name"
+                  defaultValue={data?.name ?? undefined}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label>Your Email</Label>
+                <Input
+                  name="email"
+                  type="email"
+                  id="email"
+                  placeholder="Your Email"
+                  disabled
+                  defaultValue={data?.email as string}
+                />
+              </div>
+
+              <div className="space-y-1">
+                <Label>Color Scheme</Label>
+                <Select name="color" defaultValue={data?.colorScheme}>
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select a color" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectLabel>Color</SelectLabel>
+                      <SelectItem value="theme-green">Green</SelectItem>
+                      <SelectItem value="theme-blue">Blue</SelectItem>
+                      <SelectItem value="theme-violet">Violet</SelectItem>
+                      <SelectItem value="theme-yellow">Yellow</SelectItem>
+                      <SelectItem value="theme-orange">Orange</SelectItem>
+                      <SelectItem value="theme-red">Red</SelectItem>
+                      <SelectItem value="theme-rose">Rose</SelectItem>
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </CardContent>
+
+          <CardFooter>
+            <SubmitButton />
+          </CardFooter>
+        </form>
+      </Card>
+    </div>
+  );
+}
+
+--- app/activities/page.tsx ---
+"use client"
+
+import { useState } from "react"
+import Image from "next/image"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { ChevronLeft, ChevronRight, Expand } from "lucide-react"
+
+export default function GalleryPage() {
+  const frames = [
+    {
+      title: "Microsoft Generative AI – YouCode",
+      subtitle: "31 Mai 2025",
+      media: ["/activities/microsoft/generative1.jpg",
+        "/activities/microsoft/generative3.jpg",
+        "/activities/microsoft/generative4.jpg",
+        "/activities/microsoft/generative2.mp4",
+      ]
+    },
+    {
+      title: "Visite – Gitex Africa",
+      subtitle: "14-15 Avril 2025",
+      media: ["/activities/gitex/gitex1.jpg", 
+        "/activities/gitex/gitex2.jpg", 
+        "/activities/gitex/gitex3.jpg", 
+        "/activities/gitex/gitex3.mp4", 
+        ],
+    },
+    {
+      title: "Conférence IA : Menace ou Opportunité",
+      subtitle: "24 Février 2025",
+      media: ["/activities/alouane/conference1.jpg", 
+        "/activities/alouane/conference2.jpg", 
+        "/activities/alouane/conference3.mp4", 
+        ],
+    },
+    {
+      title: "Science Week – UM6P",
+      subtitle: "21 Février 2025",
+      media: [
+        "/activities/um6p/UM6P1.jpg", 
+        "/activities/um6p/UM6P2.jpg", 
+        "/activities/um6p/UM6P3.jpg", 
+        "/activities/um6p/UM6P4.jpg", 
+        "/activities/um6p/UM6P5.mp4", 
+
+        ],
+    },
+    {
+      title: "Geeks Blabla – YouCode",
+      subtitle: "22 Février 2025",
+      media: [
+        "/activities/geeks/geeks1.jpg",
+        "/activities/geeks/geeks2.jpg",
+        "/activities/geeks/geeks3.jpg",
+        "/activities/geeks/geeks4.jpg",
+        "/activities/geeks/geeks5.mp4",
+      ]
+    },
+    {
+      title: "Journée RH dans l'IT – YouCode",
+      subtitle: "16 Janvier 2025",
+      media: [
+        "/activities/youcode/IT1.jpg",  
+        "/activities/youcode/IT2.jpg",  
+        "/activities/youcode/IT3.jpg",  
+
+        ],
+    },
+    {
+      title: "Journée numérique – Alliance Française",
+      subtitle: "30 Novembre 2024",
+      media: [
+        "/activities/alliance/alliance1.jpg",  
+        "/activities/alliance/alliance2.jpg",  
+        "/activities/alliance/alliance3.jpg",  
+        "/activities/alliance/alliance4.jpg",  
+        ],
+    },
+    {
+      title: "Conférence Employabilité – RH YouCode",
+      subtitle: "9 Novembre 2024",
+      media: [
+        "/activities/employabilite/employabilite.jpg", 
+        ],
+    },
+  
+  ]
+
+  const [modalOpen, setModalOpen] = useState(false)
+  const [modalMedia, setModalMedia] = useState<string[]>([])
+  const [modalIndex, setModalIndex] = useState(0)
+
+  const openModal = (media: string[], index = 0) => {
+    setModalMedia(media)
+    setModalIndex(index)
+    setModalOpen(true)
+  }
+
+  const prev = () => setModalIndex(i => (i === 0 ? modalMedia.length - 1 : i - 1))
+  const next = () => setModalIndex(i => (i === modalMedia.length - 1 ? 0 : i + 1))
+
+  return (
+    <main className="flex min-h-screen flex-col bg-white text-gray-900 dark:bg-gray-900 dark:text-gray-100">
+  <header className="w-full border-b bg-gray-50 dark:bg-gray-800">
+    <div className="mx-auto max-w-6xl px-6 py-8">
+      <h1 className="text-3xl font-bold tracking-tight">Club Media Gallery</h1>
+      <p className="text-gray-600 dark:text-gray-400 mt-2">
+  “Each event tells its story, framed with moments and memories 🎞️”      </p>
+    </div>
+  </header>
+
+  {/* Gallery */}
+  <section className="flex-1">
+    <div className="mx-auto max-w-6xl px-6 py-10 grid gap-6 grid-cols-1 lg:grid-cols-3">
+      {frames.map((frame, i) => (
+        <PhotoCard
+          key={i}
+          title={frame.title}
+          subtitle={frame.subtitle}
+          media={frame.media}
+          openModal={openModal}
+        />
+      ))}
+    </div>
+  </section>
+</main>
+
+  )
+}
+
+function PhotoCard({ title, subtitle, media, openModal }: { title: string; subtitle: string; media: string[]; openModal: (media: string[], index?: number) => void }) {
+  const [index, setIndex] = useState(0)
+  const current = media[index]
+  const isVideo = current.endsWith(".mp4") || current.endsWith(".webm")
+
+  const prev = () => setIndex(i => (i === 0 ? media.length - 1 : i - 1))
+  const next = () => setIndex(i => (i === media.length - 1 ? 0 : i + 1))
+
+  return (
+    <Card className="overflow-hidden rounded-2xl shadow-md relative flex flex-col">
+      <CardContent className="p-0">
+        <div className="relative">
+          {isVideo ? (
+            <video src={current} className="h-64 w-full object-cover" controls playsInline />
+          ) : (
+            <Image src={current} alt="Media" width={500} height={500} className="h-64 w-full object-cover" />
+          )}
+
+          {/* Carousel arrows */}
+          <Button variant="ghost" size="icon" className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/70" onClick={prev}>
+            <ChevronLeft className="h-5 w-5" />
+          </Button>
+          <Button variant="ghost" size="icon" className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/70" onClick={next}>
+            <ChevronRight className="h-5 w-5" />
+          </Button>
+
+          {/* Fullscreen button */}
+          <Button variant="ghost" size="icon" className="absolute top-2 right-2 bg-white/70" onClick={() => openModal(media, index)}>
+            <Expand className="h-5 w-5" />
+          </Button>
+        </div>
+      </CardContent>
+
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+        <CardDescription>{subtitle}</CardDescription>
+      </CardHeader>
+    </Card>
+  )
+}
+
+--- app/admins/page.tsx ---
+import Image from "next/image"
+import { Card, CardContent } from "@/components/ui/card"
+
+export default function GalleryPage() {
+  const images = [
+    "/admins/ikram.jpg",
+    "/admins/fati.jpg",
+    "/admins/aya.jpg",
+    "/admins/fatima.jpg",
+    "/admins/anas.jpg",
+    "/admins/ikram bel.jpg",
+    "/admins/zineb.jpg",
+    "/admins/touria.jpg",
+  ]
+
+  return (
+    <main className="flex min-h-screen flex-col bg-white text-gray-900 dark:bg-gray-900 dark:text-gray-100">
+  {/* Header */}
+  <header className="w-full border-b bg-gray-50 dark:bg-gray-800">
+    <div className="mx-auto max-w-6xl px-6 py-8">
+      <h1 className="text-3xl font-bold tracking-tight">Membres du Bureau – 2024-2025</h1>
+      <p className="text-gray-600 dark:text-gray-400 mt-2">
+        Byte Brigade Bureau Members
+      </p>
+    </div>
+  </header>
+
+  {/* Gallery */}
+  <section className="flex-1">
+    <div className="mx-auto max-w-6xl px-6 py-10">
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {images.map((src, i) => (
+          <Card key={i} className="overflow-hidden rounded-2xl shadow-md">
+            <CardContent className="p-0">
+              <Image
+                src={src}
+                alt={`Photo ${i + 1}`}
+                width={500}
+                height={500}
+                className="h-64 w-full object-cover hover:scale-105 transition-transform duration-300"
+              />
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  </section>
+</main>
+
+  )
+}
+
+--- app/components/DashboardNav.tsx ---
+"use client";
+
+import { cn } from "@/lib/utils";
+import { CreditCard, Home, Settings } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { navItems } from "./UserNav";
+
+export function DashboardNav() {
+  const pathname = usePathname();
+  console.log(pathname);
+  return (
+    <nav className="grid items-start gap-2">
+      {navItems.map((item, index) => (
+        <Link key={index} href={item.href}>
+          <span
+            className={cn(
+              "group flex items-center rounded-md px-3 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground",
+              pathname === item.href ? "bg-accent" : "bg-transparent"
+            )}
+          >
+            <item.icon className="mr-2 h-4 w-4 text-primary" />
+            <span>{item.name}</span>
+          </span>
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+--- app/components/theme-provider.tsx ---
+"use client";
+
+import * as React from "react";
+import { ThemeProvider as NextThemesProvider } from "next-themes";
+import { type ThemeProviderProps } from "next-themes/dist/types";
+
+export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
+  return <NextThemesProvider {...props}>{children}</NextThemesProvider>;
+}
+
+--- app/components/Submitbuttons.tsx ---
+"use client";
+
+import { Button } from "@/components/ui/button";
+import { Loader2, Trash } from "lucide-react";
+import { useFormStatus } from "react-dom";
+
+export function SubmitButton() {
+  const { pending } = useFormStatus();
+  return (
+    <>
+      {pending ? (
+        <Button disabled className="w-fit">
+          <Loader2 className="mr-2 w-4 h-4 animate-spin" /> Please Wait
+        </Button>
+      ) : (
+        <Button className="w-fit" type="submit">
+          Save Now
+        </Button>
+      )}
+    </>
+  );
+}
+
+export function StripeSubscriptionCreationButton() {
+  const { pending } = useFormStatus();
+
+  return (
+    <>
+      {pending ? (
+        <Button disabled className="w-full">
+          <Loader2 className="mr-2 w-4 h-4 animate-spin" /> Please Wait
+        </Button>
+      ) : (
+        <Button type="submit" className="w-full">
+          Create Subscription
+        </Button>
+      )}
+    </>
+  );
+}
+
+export function StripePortal() {
+  const { pending } = useFormStatus();
+
+  return (
+    <>
+      {pending ? (
+        <Button disabled className="w-fit">
+          <Loader2 className="mr-2 w-4 h-4 animate-spin" /> Please Wait
+        </Button>
+      ) : (
+        <Button className="w-fit" type="submit">
+          View payment details
+        </Button>
+      )}
+    </>
+  );
+}
+
+export function TrashDelete() {
+  const { pending } = useFormStatus();
+
+  return (
+    <>
+      {pending ? (
+        <Button variant={"destructive"} size="icon" disabled>
+          <Loader2 className="h-4 w-4 animate-spin" />
+        </Button>
+      ) : (
+        <Button variant={"destructive"} size="icon" type="submit">
+          <Trash className="h-4 w-4" />
+        </Button>
+      )}
+    </>
+  );
+}
+
+--- app/components/Navbar.tsx ---
+import Link from "next/link";
+import { ThemeToggle } from "./Themetoggle";
+import { Button } from "@/components/ui/button";
+import {
+  RegisterLink,
+  LoginLink,
+} from "@kinde-oss/kinde-auth-nextjs/components";
+import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
+import { UserNav } from "./UserNav";
+import prisma from "../lib/db";
+import { navItems } from "./UserNav";
+import { cn } from "@/lib/utils";
+import { getDbUser } from "../lib/user";
+
+export async function Navbar() {
+  const { isAuthenticated, getUser } = getKindeServerSession();
+  const user = await getUser();
+  const dbUser = await getDbUser();
+
+
+  return (
+    <nav className="border-b bg-background h-[10vh] flex items-center">
+      <div className="container flex items-center justify-between">
+        <Link href="/">
+          <h1 className="font-bold text-3xl">
+            Byte<span className="text-primary">Brigade</span>
+          </h1>
+        </Link>
+
+        <div className="flex items-center gap-x-5">
+          {!(await isAuthenticated()) && (
+            <div className="flex items-center gap-x-5">
+              {navItems
+                .filter((item) => item.name === "Club Admins" || item.name === "Activities")
+                .map((item, index) => (
+                  <Button key={index} asChild>
+                    <Link href={item.href}>{item.name}</Link>
+                  </Button>
+                ))}
+            </div>
+          )}
+          <ThemeToggle />
+            
+          {(await isAuthenticated()) ? (
+            <UserNav
+              email={user?.email as string}
+              image={user?.picture as string}
+              name={user?.given_name as string}
+              dbUser={dbUser}
+            />
+          ) : (
+            <div className="flex items-center gap-x-5">
+              <LoginLink>
+                <Button>Sign In</Button>
+              </LoginLink>
+
+              <RegisterLink>
+                <Button variant="secondary">Sign Up</Button>
+              </RegisterLink>
+            </div>
+          )}
+        </div>
+      </div>
+    </nav>
+  );
+}
+
+--- app/components/Themetoggle.tsx ---
+"use client";
+
+import * as React from "react";
+import { Moon, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
+
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+export function ThemeToggle() {
+  const { setTheme } = useTheme();
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" size="icon">
+          <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+          <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+          <span className="sr-only">Toggle theme</span>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onClick={() => setTheme("light")}>
+          Light
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setTheme("dark")}>
+          Dark
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setTheme("system")}>
+          System
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+--- app/components/UsersTable.tsx ---
+"use client";
+
+import { useState,useTransition } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Input } from "@/components/ui/input";
+import {
+  Mail,
+  Calendar,
+  ArrowUpDown,
+  UserCheck,
+  Ban,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
+
+interface User {
+  id: string;
+  name: string|null;
+  email: string;
+  status: string;
+  role: string;
+  joinDate: Date;
+  lastLogin: Date;
+}
+
+interface UsersTableProps {
+  users: User[];
+  toggleUserStatus: (id: string, status: string) => Promise<void>;
+
+}
+
+export default function UsersTable({ users, toggleUserStatus }: UsersTableProps) {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [isPending, startTransition] = useTransition();
+const [statuses, setStatuses] = useState(
+  users.map((u) => u.status) // array of booleans
+);
+
+const handleToggle = (id: string, index: number) => {
+  const currentStatus = statuses[index]; // ✅ use local state, not props
+
+  const newStatus =
+    currentStatus === "SUSPENDED" ? "INACTIVE" : "SUSPENDED";
+
+  // 1. Optimistically update UI
+  setStatuses((prev) =>
+    prev.map((s, i) => (i === index ? newStatus : s))
+  );
+
+  // 2. Update DB
+  startTransition(() => toggleUserStatus(id, currentStatus));
+};
+
+
+
+  const usersPerPage = 10;
+
+  const filteredUsers = users.filter(
+    (user) =>
+      user.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      user.email.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const totalPages = Math.ceil(filteredUsers.length / usersPerPage);
+  const startIndex = (currentPage - 1) * usersPerPage;
+  const endIndex = startIndex + usersPerPage;
+  const currentUsers = filteredUsers.slice(startIndex, endIndex);
+
+  const getStatusBadge = (status: User["status"]) => {
+    switch (status) {
+      case "ACTIVE":
+        return <Badge className="bg-green-100 text-green-800">Active</Badge>;
+      case "SUSPENDED":
+        return <Badge variant="destructive">Suspended</Badge>;
+      case "INACTIVE":
+        return (
+          <Badge className="bg-gray-100 text-gray-800 hover:bg-gray-100">
+            Inactive
+          </Badge>
+        );
+    }
+  };
+
+  const getRoleBadge = (plan: string) => {
+    switch (plan) {
+      case 'ADMIN':
+        return <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white">ADMIN</Badge>;
+      case 'USER':
+        return <Badge variant="secondary">USER</Badge>;
+    }
+  };
+
+
+  return (
+    <div className="space-y-4">
+      <Card>
+        <CardHeader>
+          <CardTitle>Search Users</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Input
+            placeholder="Search by name or email..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>
+                  User <ArrowUpDown className="inline-block ml-1 w-3 h-3" />
+                </TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Role</TableHead>
+                <TableHead>Last Login</TableHead>
+                <TableHead>Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {currentUsers.map((user,index) => (
+                <TableRow key={user.id}>
+                  <TableCell>
+                    <div>
+                      <div className="font-medium">{user.name}</div>
+                      <div className="text-sm text-muted-foreground flex items-center">
+                        <Mail className="w-3 h-3 mr-1" />
+                        {user.email}
+                      </div>
+                      <div className="text-xs text-muted-foreground flex items-center mt-1">
+                        <Calendar className="w-3 h-3 mr-1" />
+                        Joined {user.joinDate.toLocaleDateString("en-GB")}
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell>{getStatusBadge(statuses[index])}</TableCell>
+                  <TableCell>{getRoleBadge(user.role)}</TableCell>
+                  <TableCell>{user.lastLogin.toLocaleString("en-GB", { 
+                              day: "2-digit", month: "2-digit", year: "numeric",
+                              hour: "2-digit", minute: "2-digit" 
+                            })}
+                  </TableCell>
+                  <TableCell className="flex space-x-2">
+                    <Button variant="ghost" size="icon"
+                      disabled={isPending}
+                      onClick={() => handleToggle(user.id, index)}>
+                      {statuses[index] === "ACTIVE" || statuses[index] === "INACTIVE" ? (
+                        <Ban className="w-4 h-4 text-orange-600" />
+                      ) : (
+                        <UserCheck className="w-4 h-4 text-green-600" />
+                      )}
+                    </Button>
+                    
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="flex justify-between mt-4">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+                disabled={currentPage === 1}
+              >
+                <ChevronLeft className="w-4 h-4" /> Previous
+              </Button>
+              <span>
+                Page {currentPage} of {totalPages}
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  setCurrentPage(Math.min(totalPages, currentPage + 1))
+                }
+                disabled={currentPage === totalPages}
+              >
+                Next <ChevronRight className="w-4 h-4" />
+              </Button>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+--- app/components/UserNav.tsx ---
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import prisma from "../lib/db";
+
+import { CreditCard, DoorClosed, Home, Settings, ShieldUser, BookOpenCheck, UserStar, Clapperboard, LayoutDashboard } from "lucide-react";
+import { LogoutLink } from "@kinde-oss/kinde-auth-nextjs/components";
+import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
+
+import Link from "next/link";
+import * as Icons from "lucide-react";
+
+console.log(Icons);
+export const navItems = [
+  { name: "Admin", href: "/admin", icon: ShieldUser },
+  { name: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
+  { name: "Home", href: "/", icon: Home },
+  { name: "Club Admins", href: "/admins", icon: UserStar },
+  { name: "Activities", href: "/activities", icon: Clapperboard},
+  { name: "Courses", href: "/courses", icon: BookOpenCheck},
+  { name: "Settings", href: "/settings", icon: Settings },
+];
+
+
+
+export async function UserNav({
+  name,
+  email,
+  image,
+  dbUser
+}: {
+  name: string;
+  email: string;
+  image: string;
+  dbUser: { role: string } | null; 
+}) {
+
+
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" className="relative h-10 w-10 rounded-full">
+          <Avatar className="h-10 w-10 rounded-full">
+            <AvatarImage src={image} alt="" />
+            <AvatarFallback>Jan</AvatarFallback>
+          </Avatar>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-56" align="end" forceMount>
+        <DropdownMenuLabel>
+          <div className="flex flex-col space-y-1">
+            <p className="text-sm font-medium leading-none">{name}</p>
+            <p className="text-xs leading-none text-muted-foreground">
+              {email}
+            </p>
+          </div>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          {navItems.filter(item=> (dbUser?.role=="USER"&&item.name!="Admin"&&item.name!="Dashboard"?true:false) || (dbUser?.role=="ADMIN") ).map((item, index) => (
+            <DropdownMenuItem asChild key={index}>
+              <Link
+                href={item.href}
+                className="w-full flex justify-between items-center"
+              >
+                {item.name}
+                <span>
+                  <item.icon className="w-4 h-4" />
+                </span>
+              </Link>
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+
+        <DropdownMenuItem
+          className="w-full flex justify-between items-center"
+          asChild
+        >
+          <LogoutLink>
+            Logout{" "}
+            <span>
+              <DoorClosed className="w-4 h-4" />
+            </span>
+          </LogoutLink>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+--- app/admin/new/[id]/page.tsx ---
+import { SubmitButton } from "@/app/components/Submitbuttons";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import Link from "next/link";
+import prisma from "@/app/lib/db";
+import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
+import { redirect } from "next/navigation";
+import { revalidatePath, unstable_noStore as noStore } from "next/cache";
+
+
+
+
+async function getData({ userId, noteId }: { userId: string; noteId: string }) {
+  noStore();
+  const data = await prisma.note.findUnique({
+    where: {
+      id: noteId,
+      userId: userId,
+    },
+    select: {
+      title: true,
+      description: true,
+      exercise:true,
+      id: true,
+    },
+  });
+
+  return data;
+}
+
+export default async function DynamicRoute({
+  params,
+}: {
+  params: { id: string };
+}) {
+  const { getUser } = getKindeServerSession();
+  const user = await getUser();
+  const data = await getData({ userId: user?.id as string, noteId: params.id });
+
+
+  async function postData(formData: FormData) {
+    "use server";
+
+    if (!user) throw new Error("you are not allowed");
+
+    const title = formData.get("title") as string;
+    const description = formData.get("description") as string;
+    const exercise  = formData.get("exercise") as string;
+
+    await prisma.note.update({
+      where: {
+        id: data?.id,
+        userId: user.id,
+      },
+      data: {
+        description: description,
+        title: title,
+        exercise: exercise
+      },
+    });
+
+    revalidatePath("/admin");
+
+    return redirect("/admin");
+  }
+  return (
+    <Card>
+      <form action={postData}>
+        <CardHeader>
+          <CardTitle>Edit Course</CardTitle>
+          <CardDescription>
+            Right here you can now edit your courses
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-y-5">
+          <div className="gap-y-2 flex flex-col">
+            <Label>Course Name</Label>
+            <Input
+              required
+              type="text"
+              name="title"
+              placeholder="Title for your Course"
+              defaultValue={data?.title}
+            />
+          </div>
+          <div className="gap-y-2 flex flex-col">
+            <Label>Course Link</Label>
+            <Input
+              required
+              type="text"
+              name="description"
+              placeholder="Title for your course"
+              defaultValue={data?.description}
+            />
+          </div>
+          <div className="flex flex-col gap-y-2">
+            <Label>Exercice Link</Label>
+            <Input
+              type="text"
+              name="exercise"
+              placeholder="Describe your course as you want"
+              defaultValue={data?.exercise}
+            />
+          </div>
+        </CardContent>
+
+        <CardFooter className="flex justify-between">
+          <Button asChild variant="destructive">
+            <Link href="/admin">Cancel</Link>
+          </Button>
+          <SubmitButton />
+        </CardFooter>
+      </form>
+    </Card>
+  );
+}
+
+--- app/admin/new/page.tsx ---
+import { SubmitButton } from "@/app/components/Submitbuttons";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import Link from "next/link";
+import prisma from "@/app/lib/db";
+import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
+import { redirect } from "next/navigation";
+import { unstable_noStore as noStore } from "next/cache";
+
+export default async function NewNoteRoute() {
+  noStore();
+  const { getUser } = getKindeServerSession();
+  const user = await getUser();
+
+  async function postData(formData: FormData) {
+    "use server";
+
+    if (!user) {
+      throw new Error("Not authorized");
+    }
+
+    const title = formData.get("title") as string;
+    const description = formData.get("link") as string;
+    const exercise = formData.get("exercise") as string;
+
+
+    await prisma.note.create({
+      data: {
+        userId: user?.id,
+        description: description,
+        title: title,
+        exercise: exercise
+      },
+    });
+
+    return redirect("/admin");
+  }
+
+  return (
+    <Card>
+      <form action={postData}>
+        <CardHeader>
+          <CardTitle>New Course</CardTitle>
+          <CardDescription>
+            Right here you can now create your new Courses
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-y-5">
+          <div className="gap-y-2 flex flex-col">
+            <Label>Title</Label>
+            <Input
+              required
+              type="text"
+              name="title"
+              placeholder="Title for your course"
+            />
+          </div>
+          <div className="gap-y-2 flex flex-col">
+            <Label>link</Label>
+            <Input
+              required
+              type="text"
+              name="link"
+              placeholder="Title for your course"
+            />
+          </div>
+        <div className="gap-y-2 flex flex-col">
+            <Label>exercise</Label>
+            <Input
+              type="text"
+              name="exercise"
+              placeholder="Title for your course"
+            />
+          </div>
+
+  
+        </CardContent>
+
+        <CardFooter className="flex justify-between">
+          <Button asChild variant="destructive">
+            <Link href="/admin">Cancel</Link>
+          </Button>
+          <SubmitButton />
+        </CardFooter>
+      </form>
+    </Card>
+  );
+}
+
+--- app/admin/dashboard/page.tsx ---
+import prisma from "@/app/lib/db";
+import UsersTable from "@/app/components/UsersTable";
+
+async function toggleUserStatus(id: string, status: string) {
+  "use server";
+
+  const newStatus = status === "SUSPENDED" ? "INACTIVE" : "SUSPENDED";
+
+  await prisma.user.update({
+    where: { id },
+    data: { status: newStatus },
+  });
+}
+
+
+export default async function AdminUsersPage() {
+  const users = await prisma.user.findMany();
+
+
+
+  // Format dates for display
+  const formattedUsers = users.map((u) => ({
+    id: u.id,
+    name: u.name,
+    email: u.email,
+    status: u.status,
+    role: u.role,
+    joinDate: u.joinedAt,
+    lastLogin: u.lastLogin
+
+  }));
+
+  return <UsersTable 
+  users={formattedUsers} 
+  toggleUserStatus={toggleUserStatus} 
+  />;
+}
+
+--- app/admin/page.tsx ---
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import prisma from "../lib/db";
+import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
+import { Edit, File, Trash } from "lucide-react";
+import { Card } from "@/components/ui/card";
+
+import { TrashDelete } from "../components/Submitbuttons";
+import { revalidatePath, unstable_noStore as noStore } from "next/cache";
+
+async function getData(userId: string) {
+  noStore();
+  const data = await prisma.user.findUnique({
+    where: {
+      id: userId,
+    },
+    select: {
+      Notes: {
+        select: {
+          title: true,
+          id: true,
+          description: true,
+          createdAt: true,
+        },
+        orderBy: {
+          createdAt: "desc",
+        },
+      },
+
+      Subscription: {
+        select: {
+          status: true,
+        },
+      },
+    },
+  });
+
+  return data;
+}
+
+export default async function DashboardPage() {
+  const { getUser } = getKindeServerSession();
+  const user = await getUser();
+  const data = await getData(user?.id as string);
+
+  async function deleteNote(formData: FormData) {
+    "use server";
+
+    const noteId = formData.get("noteId") as string;
+
+    await prisma.note.delete({
+      where: {
+        id: noteId,
+      },
+    });
+
+    revalidatePath("/admin");
+  }
+  return (
+    <div className="grid items-start gap-y-8">
+      <div className="flex items-center justify-between px-2">
+        <div className="grid gap-1">
+          <h1 className="text-3xl md:text-4xl">Your Courses</h1>
+          <p className="text-lg text-muted-foreground">
+            Here you can see and create new courses
+          </p>
+        </div>
+
+          <Button asChild>
+            <Link href="/admin/new">Create a new Course</Link>
+          </Button>
+      </div>
+
+      {data?.Notes.length == 0 ? (
+        <div className="flex min-h-[400px] flex-col items-center justify-center rounded-md border border-dashed p-8 text-center animate-in fade-in-50">
+          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-primary/10">
+            <File className="w-10 h-10 text-primary" />
+          </div>
+
+          <h2 className="mt-6 text-xl font-semibold">
+            You dont have any courses created
+          </h2>
+          <p className="mb-8 mt-2 text-center text-sm leading-6 text-muted-foreground max-w-sm mx-auto">
+            You currently dont have any courses. please create some so that you
+            can see them right here.
+          </p>
+
+            <Button asChild>
+              <Link href="/admin/new">Create a new course</Link>
+            </Button>
+          
+        </div>
+      ) : (
+        <div className="flex flex-col gap-y-4">
+          {data?.Notes.map((item) => (
+            <Card
+              key={item.id}
+              className="flex items-center justify-between p-4"
+            >
+              <div>
+                <h2 className="font-semibold text-xl text-primary">
+                  {item.title}
+                </h2>
+                <p>
+                  {new Intl.DateTimeFormat("en-US", {
+                    dateStyle: "full",
+                  }).format(new Date(item.createdAt))}
+                </p>
+              </div>
+
+              <div className="flex gap-x-4">
+                <Link href={`/admin/new/${item.id}`}>
+                  <Button variant="outline" size="icon">
+                    <Edit className="w-4 h-4" />
+                  </Button>
+                </Link>
+                <form action={deleteNote}>
+                  <input type="hidden" name="noteId" value={item.id} />
+                  <TrashDelete />
+                </form>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+--- app/admin/layout.tsx ---
+import { ReactNode } from "react";
+import { DashboardNav } from "../components/DashboardNav";
+import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
+import { redirect } from "next/navigation";
+import prisma from "../lib/db";
+import { unstable_noStore as noStore } from "next/cache";
+
+async function getData({
+  email,
+  id,
+  firstName,
+  lastName,
+  profileImage,
+}: {
+  email: string;
+  id: string;
+  firstName: string | undefined | null;
+  lastName: string | undefined | null;
+  profileImage: string | undefined | null;
+}) {
+  noStore();
+  const user = await prisma.user.findUnique({
+    where: {
+      id: id,
+    },
+    select: {
+      id: true,
+      stripeCustomerId: true,
+    },
+  });
+
+  if (!user) {
+    const name = `${firstName ?? ""} ${lastName ?? ""}`;
+    await prisma.user.create({
+      data: {
+        id: id,
+        email: email,
+        name: name,
+      },
+    });
+  }
+
+  
+}
+
+export default async function DashboardLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+
+  const { isAuthenticated, getUser } = getKindeServerSession();
+
+  // Optional: check authentication first
+  if (!(await isAuthenticated())) {
+    throw new Error("Not authorized");
+  }
+
+  const user = await getUser();
+
+  if (!user) {
+    throw new Error("User not found");
+  }
+
+  // Now TypeScript knows `user` is not null
+  const dbUser = await prisma.user.findUnique({
+    where: {
+      id: user.id,
+    },
+  });
+
+  if (!user) {
+    return redirect("/");
+  }
+
+  await getData({
+    email: user.email as string,
+    firstName: user.given_name as string,
+    id: user.id as string,
+    lastName: user.family_name as string,
+    profileImage: user.picture,
+  });
+
+  return (
+    <div className="flex flex-col space-y-6 mt-10">
+      {dbUser?.role=="ADMIN"&&(
+      <div className="container grid flex-1 gap-12 md:grid-cols-[200px_1fr]">
+        <aside className="hidden w-[200px] flex-col md:flex">
+          <DashboardNav />
+        </aside>
+        <div>{children}</div>
+      </div>
+      )}
+    </div>
+  );
+}
+
+--- app/api/auth/[kindeAuth]/route.ts ---
+import { handleAuth } from "@kinde-oss/kinde-auth-nextjs/server";
+
+export const GET = handleAuth();
+
+--- app/page.tsx ---
+import { Button } from "@/components/ui/button";
+import { RegisterLink } from "@kinde-oss/kinde-auth-nextjs/components";
+import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
+
+
+export default async function Home() {
+  const { isAuthenticated, getUser } = getKindeServerSession();
+  const user = await getUser();
+  if (await isAuthenticated()) {
+    
+    
+  
+    return (
+    <section className="flex flex-col items-center justify-center bg-background h-[90vh] mt-40 ">
+  <div className="relative items-center w-full px-5 py-12 mx-auto lg:px-16 max-w-7xl md:px-12">
+    <div className="max-w-3xl mx-auto text-center ">
+      <div className="">
+        <span className="w-auto px-6 py-3 rounded-full bg-secondary ">
+          <span className="text-sm font-medium text-primary ">
+            Byte Brigade is now numerique
+          </span>
+        </span>
+
+        <h1 className="mt-8 text-3xl font-extrabold tracking-tight lg:text-6xl">
+          Bienvenue au Club Byte Brigade
+        </h1>
+        <p className="max-w-xl mx-auto mt-8 text-base lg:text-xl text-secondary-foreground">
+          Le club informatique de l'ENSAS, où passion et technologie se rencontrent.
+        </p>
+      </div>
+
+    </div>
+
+    {/* === Transparent Cards Section === */}
+    <div className="mt-40 grid gap-8 sm:grid-cols-1 md:grid-cols-3">
+      {/* Card 1 */}
+      <div className="p-6 bg-white/20 backdrop-blur-md rounded-2xl text-center flex flex-col items-center shadow-lg">
+        <div className="text-4xl mb-4">🏆</div>
+        <h3 className="text-xl font-semibold mb-2">Événements tech</h3>
+        <p className="text-gray-900 text-muted-foreground mt-1">
+          Hackathons, conférences et compétitions
+        </p>
+      </div>
+
+      {/* Card 2 */}
+      <div className="p-6 bg-white/20 backdrop-blur-md rounded-2xl text-center flex flex-col items-center shadow-lg">
+        <div className="text-4xl mb-4">👥</div>
+        <h3 className="text-xl font-semibold mb-2">Projets collaboratifs</h3>
+        <p className="text-gray-900 text-muted-foreground mt-1">
+          Créez des solutions innovantes en équipe
+        </p>
+      </div>
+
+      {/* Card 3 */}
+      <div className="p-6 bg-white/20 backdrop-blur-md rounded-2xl text-center flex flex-col items-center shadow-lg">
+        <div className="text-4xl mb-4">📚</div>
+        <h3 className="text-xl font-semibold mb-2">Partage de connaissances</h3>
+        <p className="text-gray-900 text-muted-foreground mt-1">
+          Cours, tutoriels et ressources pour tous les niveaux
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+  );
+  }
+  return (
+        <section className="flex flex-col items-center justify-center bg-background h-[90vh] mt-40 ">
+  <div className="relative items-center w-full px-5 py-12 mx-auto lg:px-16 max-w-7xl md:px-12">
+    <div className="max-w-3xl mx-auto text-center ">
+      <div className="">
+        <span className="w-auto px-6 py-3 rounded-full bg-secondary ">
+          <span className="text-sm font-medium text-primary ">
+            Byte Brigade is now numerique
+          </span>
+        </span>
+
+        <h1 className="mt-8 text-3xl font-extrabold tracking-tight lg:text-6xl">
+          Bienvenue au Club Byte Brigade
+        </h1>
+        <p className="max-w-xl mx-auto mt-8 text-base lg:text-xl text-secondary-foreground">
+          Le club informatique de l'ENSAS, où passion et technologie se rencontrent.
+        </p>
+      </div>
+
+      <div className="flex justify-center max-w-sm mx-auto mt-10">
+        <RegisterLink>
+          <Button size="lg" className="w-full">
+            Sign Up for free
+          </Button>
+        </RegisterLink>
+      </div>
+    </div>
+
+    {/* === Transparent Cards Section === */}
+    <div className=" grid gap-8 sm:grid-cols-1 md:grid-cols-3 mt-20 ">
+      {/* Card 1 */}
+      <div className="p-6 bg-white/20 backdrop-blur-md rounded-2xl text-center flex flex-col items-center shadow-lg">
+        <div className="text-4xl mb-4">🏆</div>
+        <h3 className="text-xl font-semibold mb-2">Événements tech</h3>
+        <p className="text-gray-900 text-muted-foreground mt-1">
+          Hackathons, conférences et compétitions
+        </p>
+      </div>
+
+      {/* Card 2 */}
+      <div className="p-6 bg-white/20 backdrop-blur-md rounded-2xl text-center flex flex-col items-center shadow-lg">
+        <div className="text-4xl mb-4">👥</div>
+        <h3 className="text-xl font-semibold mb-2">Projets collaboratifs</h3>
+        <p className="text-gray-900 text-muted-foreground mt-1">
+          Créez des solutions innovantes en équipe
+        </p>
+      </div>
+
+      {/* Card 3 */}
+      <div className="p-6 bg-white/20 backdrop-blur-md rounded-2xl text-center flex flex-col items-center shadow-lg">
+        <div className="text-4xl mb-4">📚</div>
+        <h3 className="text-xl font-semibold mb-2">Partage de connaissances</h3>
+        <p className="text-gray-900 text-muted-foreground mt-1">
+          Cours, tutoriels et ressources pour tous les niveaux
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+  );
+}
+
+--- app/layout.tsx ---
+import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import "./globals.css";
+import { ThemeProvider } from "./components/theme-provider";
+import { Navbar } from "./components/Navbar";
+import prisma from "./lib/db";
+import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
+import { unstable_noStore as noStore } from "next/cache";
+import { Linkedin, Instagram, Mail } from "lucide-react"
+import { redirect } from "next/dist/server/api-utils";
+import { redirect as redirectt } from "next/navigation";
+
+
+
+const inter = Inter({ subsets: ["latin"] });
+
+export const metadata: Metadata = {
+  title: "Create Next App",
+  description: "Generated by create next app",
+};
+
+async function getData({
+  email,
+  id,
+  firstName,
+  lastName,
+  profileImage,
+}: {
+  email: string;
+  id: string;
+  firstName: string | undefined | null;
+  lastName: string | undefined | null;
+  profileImage: string | undefined | null;
+}) {
+  noStore();
+  
+const user = await prisma.user.findUnique({
+    where: {
+      id: id,
+    },
+  });
+
+  if (!user) {
+    const name = `${firstName ?? ""} ${lastName ?? ""}`;
+    return await prisma.user.create({
+      data: {
+        id: id,
+        email: email,
+        name: name,
+      },
+    });
+  }
+  
+  await prisma.user.update({
+    where: { id: user?.id as string },
+    data: { lastLogin: new Date() },
+  });
+
+  return user
+  
+}
+
+
+
+export default async function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  const { getUser, isAuthenticated } = getKindeServerSession();
+  const user = await getUser();
+  
+  const data = user? 
+    await getData({
+      email: user.email as string,
+      firstName: user.given_name as string,
+      id: user.id as string,
+      lastName: user.family_name as string,
+      profileImage: user.picture,
+    }):null;  
+
+
+
+  return (
+    <html lang="en">
+      <body
+        className={`${inter.className} ${data?.colorScheme ?? "theme-violet"}`}
+      >
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+          >
+          <Navbar />
+
+          {data?.status==="SUSPENDED"?"You are suspended by now contact an admin":children}
+          <div className=" border-t bg-gray-50 dark:bg-gray-900 mt-20">
+  <div className="mx-auto max-w-6xl px-6 py-6 flex justify-between text-sm text-gray-600 dark:text-gray-400">
+    <span>© 2025 Byte Brigade – Tous droits réservés.</span>
+    <div className="flex flex-col items-center text-center gap-2">
+      <div>Conçu avec ❤️ par le Club Informatique Byte Brigade</div>
+      <nav className="flex gap-4">
+        <a
+          href="https://www.linkedin.com/in/bytebrigade?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Linkedin />
+        </a>
+        <a
+          href="https://www.instagram.com/byte.brigade.club?igsh=djA4a2lydXVwenk0"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Instagram />
+        </a>
+        <a href="mailto:bytebrigadeclub@gmail.com">
+          <Mail />
+        </a>
+      </nav>
+    </div>
+  </div>
+</div>
+
+        </ThemeProvider>
+      </body>
+      
+    </html>
+  );
+}
+
+
+--- app/courses/page.tsx ---
+// app/page.tsx or ResourcePage.tsx
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import prisma from "../lib/db"
+import { unstable_noStore as noStore } from "next/cache"
+
+async function getCourses() {
+  noStore()
+
+  const data = await prisma.note.findMany({
+    select: {
+      id: true,
+      title: true,
+      description: true,
+      exercise: true,
+      createdAt: true,
+      updatedAt: true,
+      userId: true,
+    },
+  })
+
+  return data
+}
+
+export default async function ResourcePage() { // <-- mark async
+const courses = (await getCourses()).map((note) => ({
+  ...note,
+  createdAt: note.createdAt.toISOString(),
+  updatedAt: note.updatedAt.toISOString(),
+  userId: note.userId ?? "", // ensure it's a string
+}))
+
+
+  const lessons = [
+    {
+      title: "Formation HTML",
+      driveLink: "https://drive.google.com/drive/folders/xxxxxxx",
+      lessonPdf: "/pdfs/lesson1.pdf",
+      exercisePdf: "/pdfs/ex1.pdf",
+    },
+    {
+      title: "Programmation en JavaScript",
+      driveLink: "https://drive.google.com/drive/folders/yyyyyyy",
+      lessonPdf: "/pdfs/lesson2.pdf",
+      exercisePdf: null, // no exercise available
+    },
+  ]
+
+
+  return (
+    <main className="flex min-h-screen flex-col bg-white text-gray-900 dark:bg-gray-900 dark:text-gray-100">
+  {/* Header */}
+  <header className="w-full border-b bg-gray-50 dark:bg-gray-800">
+    <div className="mx-auto max-w-6xl px-6 py-8">
+      <h1 className="text-3xl font-bold tracking-tight">Mes Ressources</h1>
+      <p className="text-gray-600 dark:text-gray-400 mt-2">
+        Retrouvez ici vos cours, leçons et exercices 📚
+      </p>
+    </div>
+  </header>
+
+      {/* Content */}
+      <section className="flex-1">
+        <div className="mx-auto max-w-6xl px-6 py-10">
+          <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+            {courses.map((lesson, i) => (
+              <LessonCard key={i} lesson={lesson} />
+            ))}
+          </div>
+        </div>
+      </section>
+    </main>
+  )
+}
+
+/* === Lesson Card === */
+function LessonCard({
+  lesson,
+}: {
+  lesson: {
+    id: string
+    title: string
+    description: string
+    exercise: string
+    createdAt: string
+    updatedAt: string
+    userId: string
+  }
+}) {
+  return (
+    <Card className="overflow-hidden rounded-2xl shadow-md flex flex-col">
+      {/* Image */}
+      
+      {/* Content */}
+      <CardHeader>
+        <CardTitle>{lesson.title}</CardTitle>
+      </CardHeader>
+
+      <CardContent className="flex flex-col gap-4">
+
+        {/* Lesson PDF */}
+        <div>
+          <h3 className="text-lg font-semibold">Leçon</h3>
+          <Button asChild  className="mt-1">
+            <a href={lesson.description} target="_blank">
+              Télécharger la leçon (PDF)
+            </a>
+          </Button>
+        </div>
+
+        {/* Exercises */}
+        <div>
+          <h3 className="text-lg font-semibold">Exercices</h3>
+          {lesson.exercise ? (
+            <Button asChild variant="secondary" className="mt-1">
+              <a href={lesson.exercise} target="_blank">
+                Télécharger les exercices (PDF)
+              </a>
+            </Button>
+          ) : (
+            <p className="text-gray-500 mt-1">Aucun exercice disponible.</p>
+          )}
+        </div>
+        <div>
+          <h3 className="text-lg font-semibold">Exercices</h3>
+          <p className="text-gray-500 dark:text-gray-400 mt-1">
+            created at {lesson.createdAt.split("T")[0]}
+          </p>          
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
+
+===== COMPONENTS FOLDER =====
+
+--- components/ui/select.tsx ---
+"use client"
+
+import * as React from "react"
+import * as SelectPrimitive from "@radix-ui/react-select"
+import { Check, ChevronDown, ChevronUp } from "lucide-react"
+
+import { cn } from "@/lib/utils"
+
+const Select = SelectPrimitive.Root
+
+const SelectGroup = SelectPrimitive.Group
+
+const SelectValue = SelectPrimitive.Value
+
+const SelectTrigger = React.forwardRef<
+  React.ElementRef<typeof SelectPrimitive.Trigger>,
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger>
+>(({ className, children, ...props }, ref) => (
+  <SelectPrimitive.Trigger
+    ref={ref}
+    className={cn(
+      "flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1",
+      className
+    )}
+    {...props}
+  >
+    {children}
+    <SelectPrimitive.Icon asChild>
+      <ChevronDown className="h-4 w-4 opacity-50" />
+    </SelectPrimitive.Icon>
+  </SelectPrimitive.Trigger>
+))
+SelectTrigger.displayName = SelectPrimitive.Trigger.displayName
+
+const SelectScrollUpButton = React.forwardRef<
+  React.ElementRef<typeof SelectPrimitive.ScrollUpButton>,
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.ScrollUpButton>
+>(({ className, ...props }, ref) => (
+  <SelectPrimitive.ScrollUpButton
+    ref={ref}
+    className={cn(
+      "flex cursor-default items-center justify-center py-1",
+      className
+    )}
+    {...props}
+  >
+    <ChevronUp className="h-4 w-4" />
+  </SelectPrimitive.ScrollUpButton>
+))
+SelectScrollUpButton.displayName = SelectPrimitive.ScrollUpButton.displayName
+
+const SelectScrollDownButton = React.forwardRef<
+  React.ElementRef<typeof SelectPrimitive.ScrollDownButton>,
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.ScrollDownButton>
+>(({ className, ...props }, ref) => (
+  <SelectPrimitive.ScrollDownButton
+    ref={ref}
+    className={cn(
+      "flex cursor-default items-center justify-center py-1",
+      className
+    )}
+    {...props}
+  >
+    <ChevronDown className="h-4 w-4" />
+  </SelectPrimitive.ScrollDownButton>
+))
+SelectScrollDownButton.displayName =
+  SelectPrimitive.ScrollDownButton.displayName
+
+const SelectContent = React.forwardRef<
+  React.ElementRef<typeof SelectPrimitive.Content>,
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content>
+>(({ className, children, position = "popper", ...props }, ref) => (
+  <SelectPrimitive.Portal>
+    <SelectPrimitive.Content
+      ref={ref}
+      className={cn(
+        "relative z-50 max-h-96 min-w-[8rem] overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+        position === "popper" &&
+          "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
+        className
+      )}
+      position={position}
+      {...props}
+    >
+      <SelectScrollUpButton />
+      <SelectPrimitive.Viewport
+        className={cn(
+          "p-1",
+          position === "popper" &&
+            "h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)]"
+        )}
+      >
+        {children}
+      </SelectPrimitive.Viewport>
+      <SelectScrollDownButton />
+    </SelectPrimitive.Content>
+  </SelectPrimitive.Portal>
+))
+SelectContent.displayName = SelectPrimitive.Content.displayName
+
+const SelectLabel = React.forwardRef<
+  React.ElementRef<typeof SelectPrimitive.Label>,
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Label>
+>(({ className, ...props }, ref) => (
+  <SelectPrimitive.Label
+    ref={ref}
+    className={cn("py-1.5 pl-8 pr-2 text-sm font-semibold", className)}
+    {...props}
+  />
+))
+SelectLabel.displayName = SelectPrimitive.Label.displayName
+
+const SelectItem = React.forwardRef<
+  React.ElementRef<typeof SelectPrimitive.Item>,
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item>
+>(({ className, children, ...props }, ref) => (
+  <SelectPrimitive.Item
+    ref={ref}
+    className={cn(
+      "relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      className
+    )}
+    {...props}
+  >
+    <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
+      <SelectPrimitive.ItemIndicator>
+        <Check className="h-4 w-4" />
+      </SelectPrimitive.ItemIndicator>
+    </span>
+
+    <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+  </SelectPrimitive.Item>
+))
+SelectItem.displayName = SelectPrimitive.Item.displayName
+
+const SelectSeparator = React.forwardRef<
+  React.ElementRef<typeof SelectPrimitive.Separator>,
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Separator>
+>(({ className, ...props }, ref) => (
+  <SelectPrimitive.Separator
+    ref={ref}
+    className={cn("-mx-1 my-1 h-px bg-muted", className)}
+    {...props}
+  />
+))
+SelectSeparator.displayName = SelectPrimitive.Separator.displayName
+
+export {
+  Select,
+  SelectGroup,
+  SelectValue,
+  SelectTrigger,
+  SelectContent,
+  SelectLabel,
+  SelectItem,
+  SelectSeparator,
+  SelectScrollUpButton,
+  SelectScrollDownButton,
+}
+
+--- components/ui/label.tsx ---
+"use client"
+
+import * as React from "react"
+import * as LabelPrimitive from "@radix-ui/react-label"
+import { cva, type VariantProps } from "class-variance-authority"
+
+import { cn } from "@/lib/utils"
+
+const labelVariants = cva(
+  "text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+)
+
+const Label = React.forwardRef<
+  React.ElementRef<typeof LabelPrimitive.Root>,
+  React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root> &
+    VariantProps<typeof labelVariants>
+>(({ className, ...props }, ref) => (
+  <LabelPrimitive.Root
+    ref={ref}
+    className={cn(labelVariants(), className)}
+    {...props}
+  />
+))
+Label.displayName = LabelPrimitive.Root.displayName
+
+export { Label }
+
+--- components/ui/table.tsx ---
+import * as React from "react"
+
+import { cn } from "@/lib/utils"
+
+const Table = React.forwardRef<
+  HTMLTableElement,
+  React.HTMLAttributes<HTMLTableElement>
+>(({ className, ...props }, ref) => (
+  <div className="relative w-full overflow-auto">
+    <table
+      ref={ref}
+      className={cn("w-full caption-bottom text-sm", className)}
+      {...props}
+    />
+  </div>
+))
+Table.displayName = "Table"
+
+const TableHeader = React.forwardRef<
+  HTMLTableSectionElement,
+  React.HTMLAttributes<HTMLTableSectionElement>
+>(({ className, ...props }, ref) => (
+  <thead ref={ref} className={cn("[&_tr]:border-b", className)} {...props} />
+))
+TableHeader.displayName = "TableHeader"
+
+const TableBody = React.forwardRef<
+  HTMLTableSectionElement,
+  React.HTMLAttributes<HTMLTableSectionElement>
+>(({ className, ...props }, ref) => (
+  <tbody
+    ref={ref}
+    className={cn("[&_tr:last-child]:border-0", className)}
+    {...props}
+  />
+))
+TableBody.displayName = "TableBody"
+
+const TableFooter = React.forwardRef<
+  HTMLTableSectionElement,
+  React.HTMLAttributes<HTMLTableSectionElement>
+>(({ className, ...props }, ref) => (
+  <tfoot
+    ref={ref}
+    className={cn(
+      "border-t bg-muted/50 font-medium [&>tr]:last:border-b-0",
+      className
+    )}
+    {...props}
+  />
+))
+TableFooter.displayName = "TableFooter"
+
+const TableRow = React.forwardRef<
+  HTMLTableRowElement,
+  React.HTMLAttributes<HTMLTableRowElement>
+>(({ className, ...props }, ref) => (
+  <tr
+    ref={ref}
+    className={cn(
+      "border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted",
+      className
+    )}
+    {...props}
+  />
+))
+TableRow.displayName = "TableRow"
+
+const TableHead = React.forwardRef<
+  HTMLTableCellElement,
+  React.ThHTMLAttributes<HTMLTableCellElement>
+>(({ className, ...props }, ref) => (
+  <th
+    ref={ref}
+    className={cn(
+      "h-12 px-4 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0",
+      className
+    )}
+    {...props}
+  />
+))
+TableHead.displayName = "TableHead"
+
+const TableCell = React.forwardRef<
+  HTMLTableCellElement,
+  React.TdHTMLAttributes<HTMLTableCellElement>
+>(({ className, ...props }, ref) => (
+  <td
+    ref={ref}
+    className={cn("p-4 align-middle [&:has([role=checkbox])]:pr-0", className)}
+    {...props}
+  />
+))
+TableCell.displayName = "TableCell"
+
+const TableCaption = React.forwardRef<
+  HTMLTableCaptionElement,
+  React.HTMLAttributes<HTMLTableCaptionElement>
+>(({ className, ...props }, ref) => (
+  <caption
+    ref={ref}
+    className={cn("mt-4 text-sm text-muted-foreground", className)}
+    {...props}
+  />
+))
+TableCaption.displayName = "TableCaption"
+
+export {
+  Table,
+  TableHeader,
+  TableBody,
+  TableFooter,
+  TableHead,
+  TableRow,
+  TableCell,
+  TableCaption,
+}
+
+--- components/ui/badge.tsx ---
+import * as React from "react"
+import { cva, type VariantProps } from "class-variance-authority"
+
+import { cn } from "@/lib/utils"
+
+const badgeVariants = cva(
+  "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+  {
+    variants: {
+      variant: {
+        default:
+          "border-transparent bg-primary text-primary-foreground hover:bg-primary/80",
+        secondary:
+          "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
+        destructive:
+          "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80",
+        outline: "text-foreground",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+    },
+  }
+)
+
+export interface BadgeProps
+  extends React.HTMLAttributes<HTMLDivElement>,
+    VariantProps<typeof badgeVariants> {}
+
+function Badge({ className, variant, ...props }: BadgeProps) {
+  return (
+    <div className={cn(badgeVariants({ variant }), className)} {...props} />
+  )
+}
+
+export { Badge, badgeVariants }
+
+--- components/ui/card.tsx ---
+import * as React from "react"
+
+import { cn } from "@/lib/utils"
+
+const Card = React.forwardRef<
+  HTMLDivElement,
+  React.HTMLAttributes<HTMLDivElement>
+>(({ className, ...props }, ref) => (
+  <div
+    ref={ref}
+    className={cn(
+      "rounded-lg border bg-card text-card-foreground shadow-sm",
+      className
+    )}
+    {...props}
+  />
+))
+Card.displayName = "Card"
+
+const CardHeader = React.forwardRef<
+  HTMLDivElement,
+  React.HTMLAttributes<HTMLDivElement>
+>(({ className, ...props }, ref) => (
+  <div
+    ref={ref}
+    className={cn("flex flex-col space-y-1.5 p-6", className)}
+    {...props}
+  />
+))
+CardHeader.displayName = "CardHeader"
+
+const CardTitle = React.forwardRef<
+  HTMLParagraphElement,
+  React.HTMLAttributes<HTMLHeadingElement>
+>(({ className, ...props }, ref) => (
+  <h3
+    ref={ref}
+    className={cn(
+      "text-2xl font-semibold leading-none tracking-tight",
+      className
+    )}
+    {...props}
+  />
+))
+CardTitle.displayName = "CardTitle"
+
+const CardDescription = React.forwardRef<
+  HTMLParagraphElement,
+  React.HTMLAttributes<HTMLParagraphElement>
+>(({ className, ...props }, ref) => (
+  <p
+    ref={ref}
+    className={cn("text-sm text-muted-foreground", className)}
+    {...props}
+  />
+))
+CardDescription.displayName = "CardDescription"
+
+const CardContent = React.forwardRef<
+  HTMLDivElement,
+  React.HTMLAttributes<HTMLDivElement>
+>(({ className, ...props }, ref) => (
+  <div ref={ref} className={cn("p-6 pt-0", className)} {...props} />
+))
+CardContent.displayName = "CardContent"
+
+const CardFooter = React.forwardRef<
+  HTMLDivElement,
+  React.HTMLAttributes<HTMLDivElement>
+>(({ className, ...props }, ref) => (
+  <div
+    ref={ref}
+    className={cn("flex items-center p-6 pt-0", className)}
+    {...props}
+  />
+))
+CardFooter.displayName = "CardFooter"
+
+export { Card, CardHeader, CardFooter, CardTitle, CardDescription, CardContent }
+
+--- components/ui/input.tsx ---
+import * as React from "react"
+
+import { cn } from "@/lib/utils"
+
+export interface InputProps
+  extends React.InputHTMLAttributes<HTMLInputElement> {}
+
+const Input = React.forwardRef<HTMLInputElement, InputProps>(
+  ({ className, type, ...props }, ref) => {
+    return (
+      <input
+        type={type}
+        className={cn(
+          "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+          className
+        )}
+        ref={ref}
+        {...props}
+      />
+    )
+  }
+)
+Input.displayName = "Input"
+
+export { Input }
+
+--- components/ui/dropdown-menu.tsx ---
+"use client"
+
+import * as React from "react"
+import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu"
+import { Check, ChevronRight, Circle } from "lucide-react"
+
+import { cn } from "@/lib/utils"
+
+const DropdownMenu = DropdownMenuPrimitive.Root
+
+const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger
+
+const DropdownMenuGroup = DropdownMenuPrimitive.Group
+
+const DropdownMenuPortal = DropdownMenuPrimitive.Portal
+
+const DropdownMenuSub = DropdownMenuPrimitive.Sub
+
+const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup
+
+const DropdownMenuSubTrigger = React.forwardRef<
+  React.ElementRef<typeof DropdownMenuPrimitive.SubTrigger>,
+  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubTrigger> & {
+    inset?: boolean
+  }
+>(({ className, inset, children, ...props }, ref) => (
+  <DropdownMenuPrimitive.SubTrigger
+    ref={ref}
+    className={cn(
+      "flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none focus:bg-accent data-[state=open]:bg-accent",
+      inset && "pl-8",
+      className
+    )}
+    {...props}
+  >
+    {children}
+    <ChevronRight className="ml-auto h-4 w-4" />
+  </DropdownMenuPrimitive.SubTrigger>
+))
+DropdownMenuSubTrigger.displayName =
+  DropdownMenuPrimitive.SubTrigger.displayName
+
+const DropdownMenuSubContent = React.forwardRef<
+  React.ElementRef<typeof DropdownMenuPrimitive.SubContent>,
+  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubContent>
+>(({ className, ...props }, ref) => (
+  <DropdownMenuPrimitive.SubContent
+    ref={ref}
+    className={cn(
+      "z-50 min-w-[8rem] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-lg data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+      className
+    )}
+    {...props}
+  />
+))
+DropdownMenuSubContent.displayName =
+  DropdownMenuPrimitive.SubContent.displayName
+
+const DropdownMenuContent = React.forwardRef<
+  React.ElementRef<typeof DropdownMenuPrimitive.Content>,
+  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Content>
+>(({ className, sideOffset = 4, ...props }, ref) => (
+  <DropdownMenuPrimitive.Portal>
+    <DropdownMenuPrimitive.Content
+      ref={ref}
+      sideOffset={sideOffset}
+      className={cn(
+        "z-50 min-w-[8rem] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+        className
+      )}
+      {...props}
+    />
+  </DropdownMenuPrimitive.Portal>
+))
+DropdownMenuContent.displayName = DropdownMenuPrimitive.Content.displayName
+
+const DropdownMenuItem = React.forwardRef<
+  React.ElementRef<typeof DropdownMenuPrimitive.Item>,
+  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Item> & {
+    inset?: boolean
+  }
+>(({ className, inset, ...props }, ref) => (
+  <DropdownMenuPrimitive.Item
+    ref={ref}
+    className={cn(
+      "relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      inset && "pl-8",
+      className
+    )}
+    {...props}
+  />
+))
+DropdownMenuItem.displayName = DropdownMenuPrimitive.Item.displayName
+
+const DropdownMenuCheckboxItem = React.forwardRef<
+  React.ElementRef<typeof DropdownMenuPrimitive.CheckboxItem>,
+  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.CheckboxItem>
+>(({ className, children, checked, ...props }, ref) => (
+  <DropdownMenuPrimitive.CheckboxItem
+    ref={ref}
+    className={cn(
+      "relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      className
+    )}
+    checked={checked}
+    {...props}
+  >
+    <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
+      <DropdownMenuPrimitive.ItemIndicator>
+        <Check className="h-4 w-4" />
+      </DropdownMenuPrimitive.ItemIndicator>
+    </span>
+    {children}
+  </DropdownMenuPrimitive.CheckboxItem>
+))
+DropdownMenuCheckboxItem.displayName =
+  DropdownMenuPrimitive.CheckboxItem.displayName
+
+const DropdownMenuRadioItem = React.forwardRef<
+  React.ElementRef<typeof DropdownMenuPrimitive.RadioItem>,
+  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.RadioItem>
+>(({ className, children, ...props }, ref) => (
+  <DropdownMenuPrimitive.RadioItem
+    ref={ref}
+    className={cn(
+      "relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      className
+    )}
+    {...props}
+  >
+    <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
+      <DropdownMenuPrimitive.ItemIndicator>
+        <Circle className="h-2 w-2 fill-current" />
+      </DropdownMenuPrimitive.ItemIndicator>
+    </span>
+    {children}
+  </DropdownMenuPrimitive.RadioItem>
+))
+DropdownMenuRadioItem.displayName = DropdownMenuPrimitive.RadioItem.displayName
+
+const DropdownMenuLabel = React.forwardRef<
+  React.ElementRef<typeof DropdownMenuPrimitive.Label>,
+  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Label> & {
+    inset?: boolean
+  }
+>(({ className, inset, ...props }, ref) => (
+  <DropdownMenuPrimitive.Label
+    ref={ref}
+    className={cn(
+      "px-2 py-1.5 text-sm font-semibold",
+      inset && "pl-8",
+      className
+    )}
+    {...props}
+  />
+))
+DropdownMenuLabel.displayName = DropdownMenuPrimitive.Label.displayName
+
+const DropdownMenuSeparator = React.forwardRef<
+  React.ElementRef<typeof DropdownMenuPrimitive.Separator>,
+  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Separator>
+>(({ className, ...props }, ref) => (
+  <DropdownMenuPrimitive.Separator
+    ref={ref}
+    className={cn("-mx-1 my-1 h-px bg-muted", className)}
+    {...props}
+  />
+))
+DropdownMenuSeparator.displayName = DropdownMenuPrimitive.Separator.displayName
+
+const DropdownMenuShortcut = ({
+  className,
+  ...props
+}: React.HTMLAttributes<HTMLSpanElement>) => {
+  return (
+    <span
+      className={cn("ml-auto text-xs tracking-widest opacity-60", className)}
+      {...props}
+    />
+  )
+}
+DropdownMenuShortcut.displayName = "DropdownMenuShortcut"
+
+export {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuCheckboxItem,
+  DropdownMenuRadioItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuGroup,
+  DropdownMenuPortal,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuRadioGroup,
+}
+
+--- components/ui/button.tsx ---
+import * as React from "react"
+import { Slot } from "@radix-ui/react-slot"
+import { cva, type VariantProps } from "class-variance-authority"
+
+import { cn } from "@/lib/utils"
+
+const buttonVariants = cva(
+  "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+  {
+    variants: {
+      variant: {
+        default: "bg-primary text-primary-foreground hover:bg-primary/90",
+        destructive:
+          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+        outline:
+          "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
+        secondary:
+          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+        ghost: "hover:bg-accent hover:text-accent-foreground",
+        link: "text-primary underline-offset-4 hover:underline",
+      },
+      size: {
+        default: "h-10 px-4 py-2",
+        sm: "h-9 rounded-md px-3",
+        lg: "h-11 rounded-md px-8",
+        icon: "h-10 w-10",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+      size: "default",
+    },
+  }
+)
+
+export interface ButtonProps
+  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
+    VariantProps<typeof buttonVariants> {
+  asChild?: boolean
+}
+
+const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ className, variant, size, asChild = false, ...props }, ref) => {
+    const Comp = asChild ? Slot : "button"
+    return (
+      <Comp
+        className={cn(buttonVariants({ variant, size, className }))}
+        ref={ref}
+        {...props}
+      />
+    )
+  }
+)
+Button.displayName = "Button"
+
+export { Button, buttonVariants }
+
+--- components/ui/avatar.tsx ---
+"use client"
+
+import * as React from "react"
+import * as AvatarPrimitive from "@radix-ui/react-avatar"
+
+import { cn } from "@/lib/utils"
+
+const Avatar = React.forwardRef<
+  React.ElementRef<typeof AvatarPrimitive.Root>,
+  React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Root>
+>(({ className, ...props }, ref) => (
+  <AvatarPrimitive.Root
+    ref={ref}
+    className={cn(
+      "relative flex h-10 w-10 shrink-0 overflow-hidden rounded-full",
+      className
+    )}
+    {...props}
+  />
+))
+Avatar.displayName = AvatarPrimitive.Root.displayName
+
+const AvatarImage = React.forwardRef<
+  React.ElementRef<typeof AvatarPrimitive.Image>,
+  React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Image>
+>(({ className, ...props }, ref) => (
+  <AvatarPrimitive.Image
+    ref={ref}
+    className={cn("aspect-square h-full w-full", className)}
+    {...props}
+  />
+))
+AvatarImage.displayName = AvatarPrimitive.Image.displayName
+
+const AvatarFallback = React.forwardRef<
+  React.ElementRef<typeof AvatarPrimitive.Fallback>,
+  React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Fallback>
+>(({ className, ...props }, ref) => (
+  <AvatarPrimitive.Fallback
+    ref={ref}
+    className={cn(
+      "flex h-full w-full items-center justify-center rounded-full bg-muted",
+      className
+    )}
+    {...props}
+  />
+))
+AvatarFallback.displayName = AvatarPrimitive.Fallback.displayName
+
+export { Avatar, AvatarImage, AvatarFallback }
+
+--- components/ui/textarea.tsx ---
+import * as React from "react"
+
+import { cn } from "@/lib/utils"
+
+export interface TextareaProps
+  extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {}
+
+const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
+  ({ className, ...props }, ref) => {
+    return (
+      <textarea
+        className={cn(
+          "flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+          className
+        )}
+        ref={ref}
+        {...props}
+      />
+    )
+  }
+)
+Textarea.displayName = "Textarea"
+
+export { Textarea }
